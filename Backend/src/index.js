@@ -9,6 +9,8 @@ import userRoutes from './routes/user.routes.js';
 import cors from "cors"
 import morgan from "morgan"
 import { initSocket } from './Sockets/server.socket.js';
+import { genearateResponse } from './services/ai.service.js';
+import chatRouter from './routes/chat.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +35,7 @@ app.use(morgan("dev"))
 
 // Routes
 app.use('/api/users', userRoutes);
+app.use('/api/chat', chatRouter);
 
 app.get('/', (req, res) => {
     res.send('API is running...');
@@ -44,3 +47,4 @@ const httpServer = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     initSocket(httpServer)
 });
+

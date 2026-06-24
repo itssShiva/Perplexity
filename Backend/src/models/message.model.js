@@ -22,7 +22,7 @@ const messageSchema = new mongoose.Schema(
         }
     },
     {
-        timestamps: true, // Automatically manages createdAt and updatedAt properties
+        timestamps: true,
     }
 );
 
