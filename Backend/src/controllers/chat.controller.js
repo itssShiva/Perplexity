@@ -55,7 +55,7 @@ export const sendMessage = async (req, res) => {
 export const getChats = async (req, res) => {
     try {
         const userId = req.userId;
-        const chats = await Chat.findOne({ user: userId });
+        const chats = await Chat.find({ user: userId });
         return res.status(200).json({
             chats
         })
