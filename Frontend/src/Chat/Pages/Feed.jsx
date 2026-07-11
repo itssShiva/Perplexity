@@ -11,6 +11,7 @@ const Feed = () => {
 
     const [activeChat, setActiveChat] = useState(null);
     const [input, setInput] = useState('');
+    const [pendingMessage, setPendingMessage] = useState(null);
     const messagesEndRef = useRef(null);
 
     // Initial setup
@@ -43,6 +44,7 @@ const Feed = () => {
         if (!input.trim() || chat.isSending) return;
         const msg = input.trim();
         setInput('');
+        setPendingMessage(msg); // Show user message immediately
 
         try {
             const res = await chat.sendMessage({ message: msg, chatId: activeChat });
@@ -57,6 +59,8 @@ const Feed = () => {
             }
         } catch (error) {
             console.error("Failed to send message:", error);
+        } finally {
+            setPendingMessage(null); // Clear once real messages are loaded
         }
     }
 
@@ -157,6 +161,13 @@ const Feed = () => {
                                         </div>
                                     </div>
                                 ))}
+                                {pendingMessage && (
+                                    <div className="flex justify-end animate-in slide-in-from-bottom-2 fade-in duration-300">
+                                        <div className="max-w-[85%] rounded-3xl p-4 leading-relaxed shadow-md backdrop-blur-sm bg-cyan-900/40 text-cyan-50 border border-cyan-500/20 rounded-br-sm">
+                                            <p className="whitespace-pre-wrap">{pendingMessage}</p>
+                                        </div>
+                                    </div>
+                                )}
                                 {chat.isSending && (
                                     <div className="flex justify-start animate-in slide-in-from-bottom-2 fade-in duration-300">
                                         <div className="max-w-[85%] rounded-3xl p-4 bg-white/5 text-cyan-400 border border-cyan-500/10 rounded-bl-sm backdrop-blur-sm flex items-center gap-3">
