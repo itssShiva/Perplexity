@@ -23,9 +23,14 @@ const chatSlice = createSlice({
         },
         setError: (state, action) => {
             state.error = action.payload
+        },
+        resetChat: (state) => {
+            state.chats = [];
+            state.messages = [];
+            state.error = null;
         }
     }
 })
 
-export const { setChats, setMessages, setLoading, setError, removeChat } = chatSlice.actions
+export const { setChats, setMessages, setLoading, setError, removeChat, resetChat } = chatSlice.actions
 export default chatSlice.reducer

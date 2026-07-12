@@ -1,11 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useChat } from '../hooks/useChat'
 import { useSelector } from 'react-redux'
+import { useAuth } from '../../hooks/useAuth'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 const Feed = () => {
     const chat = useChat()
+    const { user, handleLogout } = useAuth()
     const chats = useSelector(state => state.chat.chats) || [];
     const messages = useSelector(state => state.chat.messages) || [];
 
@@ -123,6 +125,28 @@ const Feed = () => {
                             </button>
                         </div>
                     ))}
+                </div>
+
+                {/* User Info & Logout */}
+                <div className="p-4 border-t border-white/5 shrink-0">
+                    <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 rounded-full bg-linear-to-br from-cyan-400 to-cyan-700 flex items-center justify-center text-black text-sm font-bold shrink-0">
+                            {user?.username?.charAt(0)?.toUpperCase() || '?'}
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-gray-200 truncate">{user?.username || 'User'}</p>
+                            <p className="text-xs text-gray-500 truncate">{user?.email || ''}</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-red-400 border border-red-500/30 hover:bg-red-500/10 hover:border-red-500/50 transition-all duration-200 text-sm font-medium active:scale-95"
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Logout
+                    </button>
                 </div>
             </div>
 

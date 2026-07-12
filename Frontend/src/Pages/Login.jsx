@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { toast } from 'react-toastify'
 
 const Login = () => {
     const [formData, setFormData] = useState({
@@ -8,7 +9,7 @@ const Login = () => {
         password: ''
     })
 
-    const { handleLogin, error, loading } = useAuth();
+    const { handleLogin, loading } = useAuth();
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -18,12 +19,11 @@ const Login = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            const res = await handleLogin(formData)
-            if (res?.user) {
-                navigate("/")
-            }
-        } catch (error) {
-            console.log(error)
+            await handleLogin(formData)
+            toast.success("Logged in successfully!")
+            navigate("/")
+        } catch {
+            // error toast already shown by useAuth
         }
     }
 
@@ -107,27 +107,19 @@ const Login = () => {
                             </a>
                         </div>
 
-                        {/* Error Message */}
-                        {error && (
-                            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/40 rounded-xl px-4 py-3">
-                                <svg className="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <p className="text-red-400 text-sm">{error}</p>
-                            </div>
-                        )}
-
                         {/* Submit Button */}
                         <button
                             type="submit"
+                            disabled={loading}
                             className="w-full py-3 rounded-xl font-semibold text-sm text-black
                                        bg-linear-to-r from-cyan-400 to-cyan-600
                                        hover:from-cyan-300 hover:to-cyan-500
                                        shadow-[0_0_20px_rgba(0,255,255,0.3)]
                                        hover:shadow-[0_0_30px_rgba(0,255,255,0.5)]
-                                       active:scale-95 transition-all duration-300"
+                                       active:scale-95 transition-all duration-300
+                                       disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Sign In
+                            {loading ? "Signing In..." : "Sign In"}
                         </button>
 
                     </form>

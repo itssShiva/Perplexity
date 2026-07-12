@@ -8,12 +8,16 @@ const userApi = axios.create({
 
 export const register = async ({ username, email, password }) => {
     const res = await userApi.post('/register', { username, email, password });
-    console.log(res)
     return res.data;
 }
 
 export const login = async ({ email, password }) => {
     const res = await userApi.post('/login', { email, password });
+    return res.data;
+}
+
+export const logout = async () => {
+    const res = await userApi.post('/logout');
     return res.data;
 }
 

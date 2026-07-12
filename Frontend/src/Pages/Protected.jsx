@@ -1,6 +1,7 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
 import { Navigate } from 'react-router-dom'
+import LoadingScreen from '../components/LoadingScreen'
 
 const Protected = ({ children }) => {
 
@@ -8,7 +9,7 @@ const Protected = ({ children }) => {
     const loading = useSelector(state => state.user.loading)
 
     if (loading) {
-        return <div>Loading...</div>
+        return <LoadingScreen />
     }
 
     if (!user) {

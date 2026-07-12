@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { toast } from 'react-toastify'
+
 const Register = () => {
 
-
-    const { handleRegister, loading, error } = useAuth()
+    const { handleRegister, loading } = useAuth()
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         username: '',
@@ -16,18 +17,15 @@ const Register = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value })
     }
 
-
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            const data = await handleRegister(formData)
-            if (data?.user) {
-                navigate("/login", { replace: true });
-            }
-        } catch (error) {
-            console.log(error.message)
+            await handleRegister(formData)
+            toast.success("Account created successfully! Please sign in.")
+            navigate("/login", { replace: true })
+        } catch {
+            // error toast already shown by useAuth
         }
-
     }
 
     return (
@@ -128,27 +126,19 @@ const Register = () => {
                             </div>
                         </div>
 
-                        {/* Error Message */}
-                        {error && (
-                            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/40 rounded-xl px-4 py-3">
-                                <svg className="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <p className="text-red-400 text-sm">{error}</p>
-                            </div>
-                        )}
-
                         {/* Submit Button */}
                         <button
                             type="submit"
+                            disabled={loading}
                             className="w-full py-3 rounded-xl font-semibold text-sm text-black
                                        bg-linear-to-r from-cyan-400 to-cyan-600
                                        hover:from-cyan-300 hover:to-cyan-500
                                        shadow-[0_0_20px_rgba(0,255,255,0.3)]
                                        hover:shadow-[0_0_30px_rgba(0,255,255,0.5)]
-                                       active:scale-95 transition-all duration-300 mt-2"
+                                       active:scale-95 transition-all duration-300 mt-2
+                                       disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Create Account
+                            {loading ? "Creating Account..." : "Create Account"}
                         </button>
 
                     </form>

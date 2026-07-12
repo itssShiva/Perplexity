@@ -1,6 +1,8 @@
-import { register, login, getMe } from '../Api/user.api';
+import { register, login, getMe, logout } from '../Api/user.api';
 import { useSelector, useDispatch } from 'react-redux';
 import { setLoading, setUser, setError } from '../Slices/user.slice';
+import { resetChat } from '../Slices/chat.slice';
+import { toast } from 'react-toastify';
 
 export const useAuth = () => {
     const dispatch = useDispatch();
@@ -11,14 +13,15 @@ export const useAuth = () => {
         dispatch(setError(null))
         try {
             const data = await register({ username, email, password })
-            dispatch(setUser(data.user))
-            dispatch(setError(null))
             dispatch(setLoading(false))
             return data
         }
         catch (err) {
-            dispatch(setError(err.response?.data?.message || err.message));
-            dispatch(setLoading(false))
+            const message = err.response?.data?.message || err.message;
+            dispatch(setError(message));
+            dispatch(setLoading(false));
+            toast.error(message);
+            throw err;
         }
     }
 
@@ -33,11 +36,25 @@ export const useAuth = () => {
             return data
         }
         catch (err) {
-            dispatch(setError(err.response?.data?.message || err.message));
-            dispatch(setLoading(false))
+            const message = err.response?.data?.message || err.message;
+            dispatch(setError(message));
+            dispatch(setLoading(false));
+            toast.error(message);
+            throw err;
         }
     }
 
+    const handleLogout = async () => {
+        try {
+            await logout();
+            dispatch(setUser(null));
+            dispatch(resetChat());
+            toast.success("Logged out successfully!");
+        } catch (err) {
+            const message = err.response?.data?.message || err.message;
+            toast.error(message);
+        }
+    }
 
     const handlegetMe = async () => {
         try {
@@ -45,9 +62,7 @@ export const useAuth = () => {
             const data = await getMe()
             dispatch(setUser(data.user))
             dispatch(setLoading(false))
-
         } catch (error) {
-            // 401 means user is simply not logged in — don't pollute the form error state
             if (error.response?.status !== 401) {
                 dispatch(setError(error.response?.data?.message || error.message));
             }
@@ -56,7 +71,6 @@ export const useAuth = () => {
         }
     }
 
-
-    return { handleLogin, handleRegister, handlegetMe, loading, error, user }
+    return { handleLogin, handleRegister, handleLogout, handlegetMe, loading, error, user }
 }
 
