@@ -55,12 +55,12 @@ initSocket(httpServer);
 
 const PORT = process.env.PORT || 5000;
 
-// On Vercel the exported server is managed by the platform (including WebSockets),
-// so we only listen ourselves when running locally.
+// On Vercel the exported app is managed by the platform; only listen locally.
 if (!process.env.VERCEL) {
     httpServer.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
     });
 }
 
-export default httpServer;
+// Express app is the request handler @vercel/node expects.
+export default app;
