@@ -28,7 +28,7 @@ const app = express();
 
 
 app.use(cors({
-    origin: getAllowedOrigins(),
+    origin: 'https://perplexity-ihq6.vercel.app/',
     credentials: true,
 }))
 app.use(express.json());
