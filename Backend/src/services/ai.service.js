@@ -1,4 +1,4 @@
-import { ChatMistralAI } from "@langchain/mistralai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { searchInternetTool } from "./tavily.service.js";
 import { tool } from "@langchain/core/tools";
@@ -19,9 +19,9 @@ const searchInternet = tool(
         }),
     }
 );
-const model = new ChatMistralAI({
-    model: "mistral-small-latest",
-    apiKey: process.env.MISTRAL_API_KEY,
+const model = new ChatGoogleGenerativeAI({
+    model: "gemini-2.5-flash",
+    apiKey: process.env.GEMINI_API_KEY,
 });
 var agent = createAgent({ model: model, tools: [searchInternet] });
 
@@ -43,8 +43,8 @@ export const genearateResponse = async (messages) => {
         return toText(result.messages.at(-1).content);
     } catch (error) {
         console.error("AI response failed:", error);
-        if (/401|unauthorized|api.?key/i.test(error.message)) {
-            throw new Error("AI service authentication failed. Check MISTRAL_API_KEY.");
+        if (/API key|401|unauthorized/i.test(error.message)) {
+            throw new Error("AI service authentication failed. Check GEMINI_API_KEY.");
         }
         throw new Error(error.message || "AI service unavailable");
     }
