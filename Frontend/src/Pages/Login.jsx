@@ -100,12 +100,6 @@ const Login = () => {
                             </div>
                         </div>
 
-                        {/* Forgot Password */}
-                        <div className="flex justify-end">
-                            <a href="#" className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors duration-200">
-                                Forgot password?
-                            </a>
-                        </div>
 
                         {/* Submit Button */}
                         <button
