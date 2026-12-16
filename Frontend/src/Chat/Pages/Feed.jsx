@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { useAuth } from '../../hooks/useAuth'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { toast } from 'react-toastify'
 
 const Feed = () => {
     const chat = useChat()
@@ -61,6 +62,7 @@ const Feed = () => {
             }
         } catch (error) {
             console.error("Failed to send message:", error);
+            toast.error(error.response?.data?.message || error.message || "Something went wrong. Please try again.");
         } finally {
             setPendingMessage(null); // Clear once real messages are loaded
         }

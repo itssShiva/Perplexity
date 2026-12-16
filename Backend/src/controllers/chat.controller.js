@@ -28,7 +28,7 @@ export const sendMessage = async (req, res) => {
             content: message
         })
 
-        const messages = await Message.find({ chat: chatId });
+        const messages = await Message.find({ chat: chatId }).sort({ createdAt: 1 });
 
         const genaiRes = await genearateResponse(messages);
 
@@ -45,10 +45,10 @@ export const sendMessage = async (req, res) => {
             genaiRes
         })
     } catch (error) {
-        res.status(500).json({
-            message: "Error while genearating response " + error.message
+        console.error("sendMessage failed:", error)
+        return res.status(500).json({
+            message: error.message || "Error while generating response"
         })
-        console.log(error.message)
     }
 }
 

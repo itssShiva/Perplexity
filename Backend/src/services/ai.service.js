@@ -20,26 +20,33 @@ const searchInternet = tool(
     }
 );
 const model = new ChatMistralAI({
-    model: "mistral-small",
+    model: "mistral-small-latest",
     apiKey: process.env.MISTRAL_API_KEY,
 });
 var agent = createAgent({ model: model, tools: [searchInternet] });
 
-
+const toText = (content) => {
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+        return content.map((part) => (typeof part === "string" ? part : part?.text ?? "")).join("");
+    }
+    return String(content ?? "");
+};
 
 export const genearateResponse = async (messages) => {
+    const history = messages
+        .filter((msg) => msg.role === "user" || msg.role === "ai")
+        .map((msg) => (msg.role === "ai" ? new AIMessage(msg.content) : new HumanMessage(msg.content)));
 
     try {
-        const result = await agent.invoke({
-            messages: messages.map((msg) => {
-                if (msg.role === "ai") return new AIMessage(msg.content);
-                if (msg.role === "user") return new HumanMessage(msg.content);
-            }),
-        });
-        return result.messages.at(-1).content;
+        const result = await agent.invoke({ messages: history });
+        return toText(result.messages.at(-1).content);
     } catch (error) {
-        console.log(error.message)
-        return "Something went wrong"
+        console.error("AI response failed:", error);
+        if (/401|unauthorized|api.?key/i.test(error.message)) {
+            throw new Error("AI service authentication failed. Check MISTRAL_API_KEY.");
+        }
+        throw new Error(error.message || "AI service unavailable");
     }
 };
 
@@ -49,9 +56,9 @@ export const generateTitle = async (message) => {
             new SystemMessage(`You have to generate the title for the conversation based on the first message User will provide you the first message of that chat and capture the essense of the chat and set the title for particular chat in 2-4 words`),
             new HumanMessage(`you have to genearte a title for a chat conversation based on the following  first message${message}`)
         ]);
-        return title.content;
+        return toText(title.content).trim() || "New Chat";
     } catch (error) {
-        console.log(error.message)
-        return "Something went wrong"
+        console.error("Title generation failed:", error);
+        return String(message).trim().split(/\s+/).slice(0, 6).join(" ") || "New Chat";
     }
 }

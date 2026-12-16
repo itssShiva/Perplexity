@@ -14,8 +14,8 @@ export const searchInternetTool = async ({ query }) => {
 
         return JSON.stringify(results.results)
     } catch (error) {
-        console.log(error.message)
-        return null;
+        console.error("Tavily search failed:", error.message)
+        return `Internet search failed: ${error.message}`;
     }
 }
 
