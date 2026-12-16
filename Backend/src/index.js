@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createServer } from 'http';
 import connectDB from './config/database.js';
 import './config/cache.js';
 import userRoutes from './routes/user.routes.js';
@@ -11,6 +12,7 @@ import morgan from "morgan"
 import { initSocket } from './Sockets/server.socket.js';
 import { genearateResponse } from './services/ai.service.js';
 import chatRouter from './routes/chat.routes.js';
+import { getAllowedOrigins } from './config/cors.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,7 +28,7 @@ const app = express();
 
 
 app.use(cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: getAllowedOrigins(),
     credentials: true,
 }))
 app.use(express.json());
@@ -41,10 +43,17 @@ app.get('/', (req, res) => {
     res.send('API is running...');
 });
 
+const httpServer = createServer(app);
+initSocket(httpServer);
+
 const PORT = process.env.PORT || 5000;
 
-const httpServer = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-    initSocket(httpServer)
-});
+// On Vercel the exported server is managed by the platform (including WebSockets),
+// so we only listen ourselves when running locally.
+if (!process.env.VERCEL) {
+    httpServer.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
 
+export default httpServer;

@@ -52,6 +52,8 @@ export const register = async (req, res) => {
 
         const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, { expiresIn: '1d' })
 
+        const apiBase = (process.env.API_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, '');
+
         // Send welcome email (doesn't block registration)
         try {
             await sendMail({
@@ -64,7 +66,7 @@ export const register = async (req, res) => {
                         <p>Thank you for registering with Perplexity.</p>
                         <p>We're excited to have you onboard and look forward to helping you get started.</p>
                         <p>To verify your email click on the link below:</p>
-                        <a href="http://localhost:5000/api/users/verify-email?token=${token}">Verify Email</a>
+                        <a href="${apiBase}/api/users/verify-email?token=${token}">Verify Email</a>
                         <p>Best Regards,</p>
                         <p><strong>Perplexity Team</strong></p>
                     </div>
@@ -189,8 +191,8 @@ export const logout = async (req, res) => {
         // Clear cookie
         res.clearCookie('token', {
             httpOnly: true,
-            sameSite: 'strict',
-            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.COOKIE_SAMESITE || (process.env.NODE_ENV === 'production' ? 'none' : 'strict'),
+            secure: process.env.NODE_ENV !== 'development',
         });
 
         return res.status(200).json({

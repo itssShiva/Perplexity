@@ -167,7 +167,7 @@ const Feed = () => {
                                         Chat session established.
                                     </div>
                                 )}
-                                {messages.map((msg, index) => (
+                                {messages.map((msg) => (
                                     <div
                                         key={msg._id}
                                         className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 fade-in duration-300`}

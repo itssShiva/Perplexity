@@ -1,0 +1,11 @@
+const defaultOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+
+// Lazy so it runs after dotenv has loaded (imports are hoisted above dotenv.config()).
+export function getAllowedOrigins() {
+    const envOrigins = (process.env.CORS_ORIGIN || process.env.CLIENT_URL || '')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+
+    return envOrigins.length > 0 ? envOrigins : defaultOrigins;
+}

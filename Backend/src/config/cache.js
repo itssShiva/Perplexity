@@ -1,8 +1,13 @@
 import Redis from 'ioredis';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-// Load env vars since imports are hoisted and this file runs before index.js's dotenv.config()
-dotenv.config({ path: './src/.env' });
+// Load env vars since imports are hoisted and this file runs before index.js's dotenv.config().
+// Resolve relative to this file so it works regardless of the working directory.
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const redis=new Redis({
     host:process.env.REDIS_HOST,
